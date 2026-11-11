@@ -28,6 +28,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Patient messaging. "log" = sandbox (default: nobody is really messaged); "twilio" = real
+    // WhatsApp via Twilio (its free sandbox number works for testing).
+    'whatsapp' => [
+        'driver' => env('WHATSAPP_DRIVER', 'log'),
+        'twilio_sid' => env('TWILIO_ACCOUNT_SID'),
+        'twilio_token' => env('TWILIO_AUTH_TOKEN'),
+        'twilio_from' => env('TWILIO_WHATSAPP_FROM', '+14155238886'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
