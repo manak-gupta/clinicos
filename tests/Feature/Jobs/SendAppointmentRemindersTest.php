@@ -5,6 +5,8 @@ namespace Tests\Feature\Jobs;
 use App\Jobs\SendAppointmentReminders;
 use App\Models\Appointment;
 use App\Notifications\AppointmentReminder;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -53,8 +55,12 @@ class SendAppointmentRemindersTest extends TestCase
         Notification::assertSentTo($second->patient, AppointmentReminder::class);
     }
 
-    public function test_is_scheduled_every_five_minutes(): void
+    public function test_is_scheduled_every_five_minutes_without_overlapping(): void
     {
-        $this->artisan('schedule:list')->expectsOutputToContain('*/5 * * * *')->assertSuccessful();
+        $event = collect(app(Schedule::class)->events())
+            ->first(fn (Event $event): bool => $event->description === SendAppointmentReminders::class);
+
+        $this->assertSame('*/5 * * * *', $event->expression);
+        $this->assertTrue($event->withoutOverlapping);
     }
 }
