@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Only reachable through our own Caddy, so the forwarded client IP / scheme can be trusted
+        // (needed for per-IP rate limits and https:// URLs behind the proxy).
+        $middleware->trustProxies(at: '*');
         $middleware->web(append: [IdentifyClinic::class]);
         // The tenant must be known before route-model binding resolves {patient}, {appointment}...
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: IdentifyClinic::class);
