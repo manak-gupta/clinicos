@@ -20,7 +20,7 @@
                         <td class="whitespace-nowrap px-4 py-3 font-medium">{{ $appointment->starts_at->setTimezone($timezone)->format('g:i A') }}</td>
                         <td class="px-4 py-3">
                             <a href="{{ route('app.patients.show', $appointment->patient) }}" class="font-medium text-brand-800 hover:underline">{{ $appointment->patient->name }}</a>
-                            <span class="block text-xs text-slate-600">{{ $appointment->patient->phone }}@if ($appointment->reason) · {{ \Illuminate\Support\Str::limit($appointment->reason, 40) }}@endif</span>
+                            <span class="block text-xs text-slate-600">{{ $appointment->patient->display_phone }}@if ($appointment->reason) · {{ \Illuminate\Support\Str::limit($appointment->reason, 40) }}@endif</span>
                         </td>
                         @if ($showDoctor) <td class="px-4 py-3 text-slate-700">{{ $appointment->doctor->name }}</td> @endif
                         <td class="px-4 py-3">

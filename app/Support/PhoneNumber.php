@@ -26,4 +26,16 @@ final class PhoneNumber
             default => '+'.$digits,
         };
     }
+
+    /**
+     * Readable form for staff and patients: +91 98765 43210. Other numbers are shown as stored.
+     */
+    public static function format(string $e164): string
+    {
+        if (preg_match('/^\+91(\d{5})(\d{5})$/', $e164, $parts) === 1) {
+            return "+91 {$parts[1]} {$parts[2]}";
+        }
+
+        return $e164;
+    }
 }

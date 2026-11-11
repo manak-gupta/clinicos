@@ -29,6 +29,16 @@ class PhoneNumberTest extends TestCase
         $this->assertSame($expected, PhoneNumber::normalize($input));
     }
 
+    public function test_formats_indian_mobile_numbers_for_reading(): void
+    {
+        $this->assertSame('+91 98765 43210', PhoneNumber::format('+919876543210'));
+    }
+
+    public function test_shows_other_numbers_as_stored(): void
+    {
+        $this->assertSame('+447700900123', PhoneNumber::format('+447700900123'));
+    }
+
     public function test_keeps_foreign_numbers_entered_with_their_country_code(): void
     {
         $this->assertSame('+447700900123', PhoneNumber::normalize('+44 7700 900123'));

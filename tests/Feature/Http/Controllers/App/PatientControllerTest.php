@@ -60,7 +60,7 @@ class PatientControllerTest extends TestCase
         $response = $this->actingAs($receptionist)->get(route('app.patients.show', $patient));
 
         $response->assertOk();
-        $response->assertSee($patient->phone);
+        $response->assertSee($patient->display_phone);
         $response->assertDontSee('Dental caries (26)');
         $response->assertSee('Clinical notes are visible only to doctors and clinic admins.');
         $this->assertDatabaseCount('access_logs', 0);

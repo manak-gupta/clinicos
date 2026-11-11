@@ -18,7 +18,7 @@
                 <dt class="text-slate-600">When</dt><dd class="font-medium">{{ $local->format('l j F Y, g:i A') }}</dd>
                 <dt class="text-slate-600">Where</dt><dd>{{ $clinic->address }}, {{ $clinic->city }}</dd>
             </dl>
-            <p class="mt-5 text-sm text-slate-700">A confirmation was sent to {{ $appointment->patient->phone }} on WhatsApp. You’ll get a reminder the day before. Please arrive 10 minutes early.</p>
+            <p class="mt-5 text-sm text-slate-700">A confirmation was sent to {{ $appointment->patient->display_phone }} on WhatsApp. You’ll get a reminder the day before. Please arrive 10 minutes early.</p>
 
             @if ($canCancel)
                 <form method="POST" action="{{ $cancelUrl }}" class="mt-6 border-t border-slate-200 pt-5">

@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToClinic;
+use App\Support\PhoneNumber;
 use Database\Factories\PatientFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -41,6 +43,16 @@ class Patient extends Model
     public function visitNotes(): HasMany
     {
         return $this->hasMany(VisitNote::class);
+    }
+
+    /**
+     * The phone as people read it (+91 98765 43210); stored in E.164 for matching.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function displayPhone(): Attribute
+    {
+        return Attribute::get(fn (): string => PhoneNumber::format((string) $this->phone));
     }
 
     /**

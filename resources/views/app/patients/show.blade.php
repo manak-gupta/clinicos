@@ -6,7 +6,7 @@
         <aside class="card self-start">
             <h1 class="text-xl font-bold">{{ $patient->name }}</h1>
             <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-                <dt class="text-slate-600">Phone</dt><dd>{{ $patient->phone }}</dd>
+                <dt class="text-slate-600">Phone</dt><dd>{{ $patient->display_phone }}</dd>
                 <dt class="text-slate-600">Email</dt><dd class="break-all">{{ $patient->email ?? '—' }}</dd>
                 @if ($patient->date_of_birth)
                     <dt class="text-slate-600">Born</dt><dd>{{ $patient->date_of_birth->format('j M Y') }}</dd>

@@ -25,7 +25,7 @@
                     @foreach ($patients as $patient)
                         <tr>
                             <td class="px-4 py-3"><a href="{{ route('app.patients.show', $patient) }}" class="font-medium text-brand-800 hover:underline">{{ $patient->name }}</a></td>
-                            <td class="px-4 py-3 text-slate-700">{{ $patient->phone }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ $patient->display_phone }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ $patient->email ?? '—' }}</td>
                             <td class="px-4 py-3 text-right">{{ $patient->appointments_count }}</td>
                         </tr>
