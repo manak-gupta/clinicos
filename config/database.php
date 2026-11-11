@@ -61,6 +61,10 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                // Local dev on Windows only: Docker Desktop's port forwarding adds ~40 ms (delayed ACK)
+                // to every native prepared statement. Emulated prepares avoid the extra round trips.
+                // Leave unset (native prepares) on Linux servers and in CI.
+                PDO::ATTR_EMULATE_PREPARES => (bool) env('DB_EMULATE_PREPARES', false),
             ]) : [],
         ],
 
