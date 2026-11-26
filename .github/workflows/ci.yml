@@ -60,9 +60,54 @@ jobs:
       - name: Tests
         run: php artisan test --compact
 
+  # Same suite on PostgreSQL: the free public demo runs on Postgres (Neon), see render.yaml.
+  tests-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: clinicos
+          POSTGRES_PASSWORD: clinicos
+          POSTGRES_DB: clinicos_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd="pg_isready -U clinicos"
+          --health-interval=5s --health-retries=20
+
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: clinicos
+      DB_PASSWORD: clinicos
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, bcmath
+          coverage: none
+      - uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock') }}
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Tests (PostgreSQL)
+        run: php artisan test --compact
+
   docker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Build production images
         run: docker build --target app -t clinicos-app . && docker build --target web -t clinicos-web .
+      - name: Build single-container image (Render)
+        run: docker build --target render -t clinicos-render .

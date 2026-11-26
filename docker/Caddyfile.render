@@ -1,0 +1,30 @@
+# Single-container deploy (Render free tier, see render.yaml and docs/DEPLOY-FREE.md).
+# FrankenPHP = Caddy with PHP built in, so one process serves both static files and PHP.
+# The platform terminates HTTPS, so this only speaks plain HTTP on $PORT.
+{
+	frankenphp
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:{$PORT:10000} {
+	root * /app/public
+	encode zstd gzip
+
+	@build path /build/*
+	header @build Cache-Control "public, max-age=31536000, immutable"
+
+	php_server
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+		-Server
+		-X-Powered-By
+	}
+}

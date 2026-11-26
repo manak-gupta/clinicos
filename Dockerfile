@@ -43,3 +43,25 @@ CMD ["php-fpm"]
 FROM caddy:2-alpine AS web
 COPY docker/Caddyfile /etc/caddy/Caddyfile
 COPY --from=app /var/www/html/public /var/www/html/public
+
+# 5. Single container for free hosting (Render): FrankenPHP (Caddy + PHP in one process)
+#    docker build --target render .   (used by render.yaml; see docs/DEPLOY-FREE.md)
+FROM dunglas/frankenphp:1-php8.4-alpine AS render
+RUN install-php-extensions pdo_pgsql pdo_mysql opcache pcntl bcmath
+COPY docker/php.ini $PHP_INI_DIR/conf.d/zz-clinicos.ini
+
+WORKDIR /app
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=vendor /app/vendor ./vendor
+COPY . .
+COPY --from=assets /app/public/build ./public/build
+RUN composer dump-autoload --optimize --no-dev --classmap-authoritative \
+    && php artisan package:discover --ansi \
+    && rm /usr/bin/composer \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+COPY docker/Caddyfile.render /etc/frankenphp/Caddyfile.render
+COPY --chmod=755 docker/render-start.sh /usr/local/bin/render-start
+ENV LOG_CHANNEL=stderr
+EXPOSE 10000
+CMD ["render-start"]

@@ -1,0 +1,34 @@
+# Render Blueprint: free single-container deploy of the public demo.
+# Database: Neon (free Postgres). Dashboard -> New -> Blueprint -> pick this repo.
+# See docs/DEPLOY-FREE.md.
+services:
+  - type: web
+    name: clinicos
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_KEY            # php artisan key:generate --show
+        sync: false
+      - key: APP_URL            # this service's own URL, e.g. https://clinicos.onrender.com
+        sync: false
+      - key: DB_URL             # Neon connection string (postgresql://...?sslmode=require)
+        sync: false
+      - { key: DB_CONNECTION, value: pgsql }
+      - { key: APP_NAME, value: ClinicOS }
+      - { key: APP_ENV, value: production }
+      - { key: APP_DEBUG, value: "false" }
+      - { key: SESSION_DRIVER, value: database }
+      - { key: SESSION_SECURE_COOKIE, value: "true" }
+      - { key: SESSION_ENCRYPT, value: "true" }
+      - { key: CACHE_STORE, value: database }
+      - { key: QUEUE_CONNECTION, value: sync }   # no separate worker on the free tier
+      - { key: LOG_LEVEL, value: warning }
+      - { key: CLINICOS_DEMO, value: "true" }
+      - { key: CLINICOS_DEMO_CLINIC, value: sunrise-dental }
+      - { key: WHATSAPP_DRIVER, value: log }      # sandbox: messages go to the log
+      - { key: MAIL_MAILER, value: log }

@@ -42,7 +42,7 @@ return new class extends Migration
             // Double-booking is impossible at the database level, even for two simultaneous
             // requests: a live appointment marks its slot as taken (1); a cancelled one stores
             // NULL, and a unique index treats NULLs as distinct, so the slot frees up again.
-            $table->boolean('slot_taken')->nullable()->storedAs("CASE WHEN status = 'cancelled' THEN NULL ELSE 1 END");
+            $table->boolean('slot_taken')->nullable()->storedAs("CASE WHEN status = 'cancelled' THEN NULL ELSE TRUE END");
             $table->unique(['doctor_id', 'starts_at', 'slot_taken'], 'appointments_no_double_booking');
 
             $table->index(['clinic_id', 'starts_at']);
