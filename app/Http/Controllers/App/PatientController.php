@@ -25,9 +25,10 @@ class PatientController extends Controller
             'search' => $search,
             'patients' => Patient::query()
                 ->withCount('appointments')
-                ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', $like)
-                    ->orWhere('phone', 'like', $like)
-                    ->when(strlen($digits) >= 4, fn ($w) => $w->orWhere('phone', 'like', '%'.$digits.'%'))))
+                // whereLike is case-insensitive on every database (ILIKE on PostgreSQL, where LIKE is not).
+                ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->whereLike('name', $like)
+                    ->orWhereLike('phone', $like)
+                    ->when(strlen($digits) >= 4, fn ($w) => $w->orWhereLike('phone', '%'.$digits.'%'))))
                 ->orderBy('name')
                 ->paginate(20)
                 ->withQueryString(),

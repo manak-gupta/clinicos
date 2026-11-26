@@ -107,6 +107,17 @@ class PatientControllerTest extends TestCase
         $response->assertSee('Asha Verma');
     }
 
+    public function test_search_ignores_letter_case(): void
+    {
+        $patient = Patient::factory()->create(['name' => 'Asha Verma']);
+        $receptionist = User::factory()->for($patient->clinic)->receptionist()->create();
+
+        $response = $this->actingAs($receptionist)->get(route('app.patients.index', ['q' => 'asha']));
+
+        $response->assertOk();
+        $response->assertSee('Asha Verma');
+    }
+
     public function test_search_treats_sql_wildcards_as_plain_text(): void
     {
         $patient = Patient::factory()->create(['name' => 'Asha Verma']);
