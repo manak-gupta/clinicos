@@ -1,7 +1,7 @@
 <x-layouts.app title="Today">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight">Good {{ now($user->clinic->timezone)->hour < 12 ? 'morning' : (now($user->clinic->timezone)->hour < 17 ? 'afternoon' : 'evening') }}, {{ \Illuminate\Support\Str::of($user->name)->before(' ') }}</h1>
+            <h1 class="text-2xl font-bold tracking-tight">Good {{ now($user->clinic->timezone)->hour < 12 ? 'morning' : (now($user->clinic->timezone)->hour < 17 ? 'afternoon' : 'evening') }}, {{ str_starts_with($user->name, 'Dr. ') ? 'Dr. '.\Illuminate\Support\Str::afterLast($user->name, ' ') : \Illuminate\Support\Str::before($user->name, ' ') }}</h1>
             <p class="mt-1 text-slate-700">{{ $today->format('l j F Y') }}{{ $user->role === \App\Enums\Role::Doctor ? ' · your appointments' : '' }}</p>
         </div>
         @can('create', \App\Models\Appointment::class)

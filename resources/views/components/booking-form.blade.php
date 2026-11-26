@@ -32,6 +32,9 @@
             @error('slot')
                 <p role="alert" class="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>
             @enderror
+            @error('doctor_id')
+                <p role="alert" class="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">That doctor isn’t taking online bookings. Please choose another doctor above.</p>
+            @enderror
             @if ($slots->isEmpty())
                 <p class="mt-3 text-sm text-slate-600">No free times on this day. Please try another date{{ $doctors->count() > 1 ? ' or doctor' : '' }}.</p>
             @else

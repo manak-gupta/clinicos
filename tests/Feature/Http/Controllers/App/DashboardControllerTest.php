@@ -34,6 +34,17 @@ class DashboardControllerTest extends TestCase
         $response->assertViewHas('stats', ['today' => 1, 'remaining' => 1, 'week' => 2, 'noShows30d' => 0]);
     }
 
+    public function test_greets_a_doctor_by_title_and_surname(): void
+    {
+        $this->travelTo($this->mondayAt('09:00'));
+        $doctor = User::factory()->withDoctorProfile()->create(['name' => 'Dr. Rohan Kapoor']);
+
+        $response = $this->actingAs($doctor)->get(route('app.dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('Good morning, Dr. Kapoor');
+    }
+
     public function test_late_evening_appointment_belongs_to_the_clinics_day_not_the_utc_day(): void
     {
         $this->travelTo($this->mondayAt('09:00'));

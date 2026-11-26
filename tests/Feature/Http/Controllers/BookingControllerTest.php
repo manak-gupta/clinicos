@@ -135,6 +135,19 @@ class BookingControllerTest extends TestCase
         $this->assertDatabaseCount('appointments', 0);
     }
 
+    public function test_tells_the_patient_when_the_chosen_doctor_cannot_be_booked(): void
+    {
+        $doctor = $this->clinicWithDoctor();
+        $otherClinicsDoctor = Doctor::factory()->withStandardHours()->create();
+
+        $response = $this->from(route('booking.create', $doctor->clinic))
+            ->followingRedirects()
+            ->post(route('booking.store', $doctor->clinic), $this->bookingForm($otherClinicsDoctor));
+
+        $response->assertOk();
+        $response->assertSee('That doctor isn’t taking online bookings. Please choose another doctor above.');
+    }
+
     public function test_rejects_a_date_beyond_the_online_booking_window(): void
     {
         $doctor = $this->clinicWithDoctor();
