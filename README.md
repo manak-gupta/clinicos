@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/manak-gupta/clinicos/actions/workflows/ci.yml/badge.svg)](https://github.com/manak-gupta/clinicos/actions/workflows/ci.yml)
 
+**Live demo: [clinicos-0yrz.onrender.com](https://clinicos-0yrz.onrender.com)**. It runs on free hosting, so the first load can take about 40 seconds while the server wakes up.
+
 **Multi-clinic software for small practices.** Every clinic gets a fast public website with online
 booking, WhatsApp/email confirmations and reminders, and a staff portal where doctors write
 encrypted visit notes, the front desk runs the day without ever seeing clinical records, and every
