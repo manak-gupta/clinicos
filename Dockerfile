@@ -47,7 +47,11 @@ COPY --from=app /var/www/html/public /var/www/html/public
 # 5. Single container for free hosting (Render): FrankenPHP (Caddy + PHP in one process)
 #    docker build --target render .   (used by render.yaml; see docs/DEPLOY-FREE.md)
 FROM dunglas/frankenphp:1-php8.4-alpine AS render
-RUN install-php-extensions pdo_pgsql pdo_mysql opcache pcntl bcmath
+RUN install-php-extensions pdo_pgsql pdo_mysql opcache pcntl bcmath \
+    # The official image gives frankenphp a file capability (bind ports < 1024). Hosts that
+    # forbid file capabilities, like Render, then can't exec it (exit 126). We listen on
+    # $PORT (10000), so the capability isn't needed.
+    && setcap -r /usr/local/bin/frankenphp
 COPY docker/php.ini $PHP_INI_DIR/conf.d/zz-clinicos.ini
 
 WORKDIR /app
